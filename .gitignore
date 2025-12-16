@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual env
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data & artifacts (keep folders, ignore contents)
+data/raw/*
+data/processed/*
+data/interim/*
+artifacts/*
+models/*
+outputs/*
+reports/*
+runs/*
+logs/*
+mlruns/*
+
+# Optional: keep empty dirs
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/interim/.gitkeep
+!artifacts/.gitkeep
+!models/.gitkeep
+!outputs/.gitkeep
+!reports/.gitkeep
+!runs/.gitkeep
+!logs/.gitkeep
+
+# Secrets
+.env
+*.pem
+*.key
+
+# Packaging
+build/
+dist/
+*.egg-info/

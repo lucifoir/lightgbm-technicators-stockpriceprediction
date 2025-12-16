@@ -1,0 +1,68 @@
+%load_ext autoreload
+%autoreload 2
+
+import os
+import sys
+
+sys.path.append(os.getcwd())
+
+import json
+
+import matplotlib.pyplot as plt
+
+from config.settings import CFG, Scenario
+from features.dataset import load_yfinance_close_only
+from model.evaluate import print_metrics_table
+from train.trainer import run_experiment
+
+df = load_yfinance_close_only(CFG.TICKER, CFG.DATE_START, CFG.DATE_END)
+
+plt.figure(figsize=(10,5))
+plt.plot(df.index, df["Close"], label="NVDA Close Price", linewidth=1.8)
+plt.xlabel("Tanggal")
+plt.ylabel("Harga (USD)")
+plt.grid(True, linestyle="--", alpha=0.4)
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+
+#===================================================#
+# 1) Baseline (lag 1/3/7), no tuning
+res = run_experiment(Scenario.basic)
+print_metrics_table(res["metrics"])
+print("\nJSON:", res["metrics_json_path"])
+
+res_df = res["pred_test"]
+ax = res_df.plot(y=["actual","predicted"])
+plt.show()
+
+
+#===================================================#
+# 2) Tuning Optuna (lag 1/3/7)
+res_tuned = run_experiment(Scenario.tuned, n_trials=100)
+print("\nBEST PARAMS:", res_tuned["best_params"])  
+print("\nBEST SCORE (RMSE val diff):", res_tuned["best_score"])  
+print_metrics_table(res_tuned["metrics"])  
+print("\nJSON:", res_tuned["metrics_json_path"])
+
+res_df = res_tuned["pred_test"]
+ax = res_df.plot(y=["actual","predicted"])
+plt.show()
+
+
+#===================================================#
+with open(f"{CFG.ARTIFACT_DIR}/best_params.json", "r") as f:
+    best_params = json.load(f)
+
+# 3) Combined Indicator technical
+res_combo = run_experiment(Scenario.combo_it)
+res_combo["best_params"] = best_params
+
+print("\nBEST PARAMS:", res_combo["best_params"])
+print_metrics_table(res_combo["metrics"])
+print("\nJSON:", res_combo["metrics_json_path"])
+
+res_df = res_combo["pred_test"]
+ax = res_df.plot(y=["actual","predicted"])
+plt.show()
